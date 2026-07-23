@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGNITION VAULT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#000000;
+    --glass:rgba(255,255,255,0.035);
+    --glass-border:rgba(255,255,255,0.09);
+    --gold:#d4af37;
+    --violet:#8b5cf6;
+    --green:#39ff9c;
+    --text:#f2f2f2;
+    --text-dim:#8a8a8f;
+    --text-dimmer:#5a5a60;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--black);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:32px 20px 80px;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(139,92,246,0.07), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(212,175,55,0.06), transparent 40%);
+  }
+  .wrap{ max-width:920px; margin:0 auto; }
+
+  header{ text-align:center; margin-bottom:44px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:4px;
+    color:var(--green);
+    text-transform:uppercase;
+    margin-bottom:14px;
+    opacity:0.85;
+  }
+  h1{
+    font-family:'Orbitron', sans-serif;
+    font-weight:900;
+    font-size:clamp(32px,6vw,52px);
+    letter-spacing:2px;
+    background:linear-gradient(135deg, #fff 20%, var(--gold) 60%, var(--violet) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    margin-bottom:12px;
+  }
+  .owner-name{
+    font-family:'Orbitron', sans-serif;
+    font-weight:700;
+    font-size:clamp(16px,2.4vw,21px);
+    letter-spacing:2px;
+    color:var(--violet);
+    margin-bottom:8px;
+  }
+  .owner-age{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:500;
+    font-size:12px;
+    letter-spacing:1px;
+    color:var(--text-dim);
+    margin-left:6px;
+  }
+  .creator-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:500;
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:20px;
+  }
+  .creator-alias{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-style:italic;
+    color:var(--green);
+    letter-spacing:0.5px;
+    text-transform:none;
+  }
+  .sub{ color:var(--text-dim); font-size:14.5px; max-width:480px; margin:0 auto; line-height:1.6; }
+
+  .runway{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    margin:28px auto 0; max-width:560px; flex-wrap:wrap;
+  }
+  .stage{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px; letter-spacing:1.5px;
+    padding:6px 12px; border-radius:20px;
+    border:1px solid var(--glass-border);
+    color:var(--text-dimmer);
+  }
+  .stage.active{ color:var(--black); background:var(--green); border-color:var(--green); font-weight:700; }
+  .stage-arrow{ color:var(--text-dimmer); font-size:11px; }
+
+  .grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:36px;
+  }
+  @media(max-width:720px){ .grid{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:18px;
+    padding:26px 24px;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:1px;
+    background:linear-gradient(90deg, transparent, var(--card-accent, var(--gold)), transparent);
+    opacity:0.6;
+  }
+  .card-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--card-accent, var(--gold));
+    margin-bottom:6px;
+  }
+  .card-title{
+    font-family:'Orbitron', sans-serif; font-weight:700; font-size:18px;
+    margin-bottom:18px; letter-spacing:0.5px;
+  }
+
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px;
+  }
+  .field input[type=number]{
+    width:100%; background:rgba(255,255,255,0.04); border:1px solid var(--glass-border);
+    border-radius:10px; padding:10px 12px; color:var(--text); font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+  }
+  .field input[type=number]:focus{ outline:none; border-color:var(--card-accent, var(--gold)); }
+
+  .split-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .split-row:last-child{ border-bottom:none; }
+  .split-name{ font-size:13px; color:var(--text-dim); }
+  .split-amt{ font-family:'JetBrains Mono', monospace; font-size:16px; font-weight:700; }
+  .amt-needs{ color:var(--gold); }
+  .amt-wants{ color:var(--violet); }
+  .amt-save{ color:var(--green); }
+
+  .slider-row{ margin-top:16px; }
+  .slider-row input[type=range]{
+    width:100%; accent-color:var(--card-accent, var(--gold)); margin-top:6px;
+  }
+  .slider-labels{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-dimmer); font-family:'JetBrains Mono', monospace; }
+
+  .progress-track{
+    width:100%; height:10px; background:rgba(255,255,255,0.06); border-radius:6px; overflow:hidden; margin:12px 0 8px;
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg, var(--green), var(--gold));
+    border-radius:6px; transition:width 0.4s ease;
+  }
+  .progress-meta{ display:flex; justify-content:space-between; font-size:12px; color:var(--text-dim); font-family:'JetBrains Mono', monospace; }
+  .progress-meta .big{ font-size:20px; color:var(--text); font-weight:700; }
+
+  .allocation-bar{
+    display:flex; height:34px; border-radius:10px; overflow:hidden; margin:14px 0 10px; border:1px solid var(--glass-border);
+  }
+  .alloc-stock{ background:var(--gold); display:flex; align-items:center; justify-content:center; color:#000; font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:700; transition:width 0.3s ease; }
+  .alloc-bond{ background:var(--violet); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:700; transition:width 0.3s ease; }
+
+  .asset-note{ font-size:12px; color:var(--text-dim); line-height:1.6; margin-top:10px; }
+  .asset-note b{ color:var(--text); }
+
+  .log-divider{ height:1px; background:var(--glass-border); margin:22px 0 16px; }
+  .log-header{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:2px;
+    text-transform:uppercase; color:var(--violet); margin-bottom:14px;
+  }
+  .log-form-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .log-btn{
+    width:100%; background:var(--violet); color:#fff; border:none; border-radius:10px;
+    padding:11px; font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:700;
+    letter-spacing:1px; cursor:pointer; margin-top:4px; transition:opacity 0.2s ease;
+  }
+  .log-btn:hover{ opacity:0.85; }
+  .log-btn-ghost{
+    background:transparent; border:1px solid var(--violet); color:var(--violet); margin-bottom:12px;
+  }
+  .log-btn-ghost:hover{ background:rgba(139,92,246,0.1); opacity:1; }
+  .price-preview{
+    background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:10px;
+    padding:10px 12px; margin-bottom:12px;
+  }
+  .price-row{
+    display:flex; justify-content:space-between; font-family:'JetBrains Mono', monospace;
+    font-size:12.5px; color:var(--text-dim); padding:3px 0;
+  }
+  .price-row-total{ border-top:1px solid rgba(255,255,255,0.08); margin-top:4px; padding-top:7px; color:var(--text); font-weight:700; }
+  .price-status{ font-size:11px; color:var(--text-dimmer); margin-bottom:10px; min-height:14px; }
+  .price-status.error{ color:#ff6b6b; }
+  .price-status.ok{ color:var(--green); }
+
+  .log-summary{
+    display:flex; justify-content:space-between; gap:10px; margin-top:18px;
+    padding:14px; background:rgba(255,255,255,0.03); border-radius:10px; border:1px solid var(--glass-border);
+  }
+  .log-summary-item{ text-align:center; flex:1; }
+  .log-summary-item .val{ font-family:'JetBrains Mono', monospace; font-size:17px; font-weight:700; }
+  .log-summary-item .lbl{ font-size:10px; color:var(--text-dimmer); letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+  .gain-pos{ color:var(--green); }
+  .gain-neg{ color:#ff6b6b; }
+
+  .log-list{ margin-top:14px; max-height:180px; overflow-y:auto; }
+  .log-entry{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:12.5px;
+  }
+  .log-entry:last-child{ border-bottom:none; }
+  .log-entry-date{ color:var(--text-dim); font-family:'JetBrains Mono', monospace; font-size:11.5px; }
+  .log-entry-nums{ font-family:'JetBrains Mono', monospace; text-align:right; }
+  .log-entry-nums .worth{ font-weight:700; }
+  .log-entry-nums .gain{ font-size:11px; margin-left:8px; }
+  .log-entry-del{
+    background:none; border:none; color:var(--text-dimmer); cursor:pointer; font-size:14px;
+    margin-left:10px; line-height:1;
+  }
+  .log-entry-del:hover{ color:#ff6b6b; }
+  .log-empty{ font-size:12px; color:var(--text-dimmer); text-align:center; padding:12px 0; }
+
+  .streak-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:14px; }
+  .streak-cell{
+    aspect-ratio:1; border-radius:8px; border:1px solid var(--glass-border);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-dimmer);
+    cursor:pointer; transition:all 0.2s ease; background:rgba(255,255,255,0.02);
+  }
+  .streak-cell.hit{ background:var(--green); color:#000; border-color:var(--green); font-weight:700; }
+  .streak-note{ font-size:11.5px; color:var(--text-dimmer); margin-top:12px; line-height:1.5; }
+
+  footer{ text-align:center; margin-top:44px; font-size:11.5px; color:var(--text-dimmer); font-family:'JetBrains Mono', monospace; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">FIRST STEPS · WEALTH FOUNDATION</div>
+    <h1>IGNITION VAULT</h1>
+    <div class="owner-name">ABRAHAM CALEBE <span class="owner-age">AGE 38</span></div>
+    <div class="creator-tag">CREATED BY MERZIER <span class="creator-alias">ALIAS ROBO</span></div>
+    <p class="sub">Everyone's journey starts the same way: a budget you can stick to, a cushion for the unexpected, and two boring, reliable assets. Nothing fancy yet — just discipline.</p>
+    <div class="runway">
+      <div class="stage active">01 · IGNITION</div>
+      <span class="stage-arrow">→</span>
+      <div class="stage">02 · MOMENTUM</div>
+      <span class="stage-arrow">→</span>
+      <div class="stage">03 · ASCENSION</div>
+      <span class="stage-arrow">→</span>
+      <div class="stage">04 · APEX</div>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- BUDGET SPLIT -->
+    <div class="card" style="--card-accent:var(--gold)">
+      <div class="card-label">Card 01</div>
+      <div class="card-title">Budget Split</div>
+      <div class="field">
+        <label>Monthly take-home pay ($)</label>
+        <input type="number" id="income" placeholder="e.g. 3400" min="0">
+      </div>
+      <div class="slider-row">
+        <label style="font-size:12px;color:var(--text-dim)">Savings priority: <span id="saveLabel">20%</span></label>
+        <input type="range" id="saveSlider" min="10" max="50" value="20" step="5">
+        <div class="slider-labels"><span>Lean in</span><span>Aggressive catch-up</span></div>
+      </div>
+      <div style="margin-top:18px">
+        <div class="split-row"><span class="split-name">Needs</span><span class="split-amt amt-needs" id="needsAmt">$0</span></div>
+        <div class="split-row"><span class="split-name">Wants</span><span class="split-amt amt-wants" id="wantsAmt">$0</span></div>
+        <div class="split-row"><span class="split-name">Savings / Investing</span><span class="split-amt amt-save" id="saveAmt">$0</span></div>
+      </div>
+    </div>
+
+    <!-- EMERGENCY FUND -->
+    <div class="card" style="--card-accent:var(--green)">
+      <div class="card-label">Card 02</div>
+      <div class="card-title">Emergency Fund</div>
+      <div class="field">
+        <label>Essential monthly expenses ($)</label>
+        <input type="number" id="expenses" placeholder="e.g. 2200" min="0">
+      </div>
+      <div class="field">
+        <label>Currently saved ($)</label>
+        <input type="number" id="saved" placeholder="e.g. 1500" min="0">
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="efFill" style="width:0%"></div></div>
+      <div class="progress-meta">
+        <span class="big" id="efPercent">0%</span>
+        <span id="efGoal">Goal: $0 (4 mo. buffer)</span>
+      </div>
+    </div>
+
+    <!-- STARTER PORTFOLIO -->
+    <div class="card" style="--card-accent:var(--violet)">
+      <div class="card-label">Card 03</div>
+      <div class="card-title">Starter Portfolio · VTI / FSOL</div>
+      <div class="allocation-bar">
+        <div class="alloc-stock" id="allocStock" style="width:80%">VTI 80%</div>
+        <div class="alloc-bond" id="allocBond" style="width:20%">FSOL 20%</div>
+      </div>
+      <div class="slider-row">
+        <label style="font-size:12px;color:var(--text-dim)">Allocation lean — VTI / FSOL</label>
+        <input type="range" id="riskSlider" min="50" max="95" value="80" step="5">
+        <div class="slider-labels"><span>Balanced</span><span>Heavier FSOL</span></div>
+      </div>
+      <div class="asset-note">
+        <b>VTI</b> — Vanguard Total Stock Market ETF, broad exposure to the entire US market in one fund.<br><br>
+        <b>FSOL</b> — Fidelity Solana Fund, a higher-volatility growth position. Sizing it smaller than VTI keeps the core steady while leaving room for upside.
+      </div>
+
+      <div class="log-divider"></div>
+      <div class="log-header">Portfolio Log</div>
+      <div class="log-form">
+        <div class="field" style="margin-bottom:10px">
+          <label>Date</label>
+          <input type="date" id="logDate">
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label>Total invested ($)</label>
+          <input type="number" id="logInvested" placeholder="e.g. 5000" min="0">
+        </div>
+        <div class="log-form-row">
+          <div class="field">
+            <label>VTI shares owned</label>
+            <input type="number" id="logVtiShares" placeholder="e.g. 12.5" min="0" step="0.0001">
+          </div>
+          <div class="field">
+            <label>FSOL shares owned</label>
+            <input type="number" id="logFsolShares" placeholder="e.g. 40" min="0" step="0.0001">
+          </div>
+        </div>
+        <button class="log-btn log-btn-ghost" id="fetchPriceBtn">↻ Pull Live Prices</button>
+        <div class="price-preview" id="pricePreview" style="display:none">
+          <div class="price-row"><span>VTI</span><span id="priceVti">—</span></div>
+          <div class="price-row"><span>FSOL</span><span id="priceFsol">—</span></div>
+          <div class="price-row price-row-total"><span>Total worth</span><span id="priceWorthPreview">—</span></div>
+        </div>
+        <div class="price-status" id="priceStatus"></div>
+        <button class="log-btn" id="logAddBtn">+ Add Entry</button>
+      </div>
+
+      <div class="log-summary" id="logSummary"></div>
+      <div class="log-list" id="logList"></div>
+    </div>
+
+    <!-- SAVINGS STREAK -->
+    <div class="card" style="--card-accent:#f5f5f5">
+      <div class="card-label">Card 04</div>
+      <div class="card-title">Savings Streak</div>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:4px">Tap a month once the transfer's made. Consistency beats amount.</p>
+      <div class="streak-grid" id="streakGrid"></div>
+      <div class="streak-note" id="streakNote">0 of 6 months hit this run.</div>
+    </div>
+
+  </div>
+
+  <footer>IGNITION VAULT · BUILT FOR THE FIRST 6 MONTHS</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.round(n).toLocaleString();
+
+function load(key, fallback){
+  const v = localStorage.getItem('ignitionvault_' + key);
+  return v === null ? fallback : v;
+}
+function save(key, val){
+  localStorage.setItem('ignitionvault_' + key, val);
+}
+
+// --- Budget Split ---
+const income = $('income'), saveSlider = $('saveSlider'), saveLabel = $('saveLabel');
+income.value = load('income', '');
+saveSlider.value = load('saveSlider', 20);
+
+function renderBudget(){
+  const inc = parseFloat(income.value) || 0;
+  const savePct = parseInt(saveSlider.value);
+  const wantsPct = Math.max(50 - (savePct - 20), 10); // wants shrinks as savings grows, floor 10
+  const needsPct = 100 - savePct - wantsPct;
+
+  saveLabel.textContent = savePct + '%';
+  $('needsAmt').textContent = fmt(inc * needsPct / 100) + ' (' + needsPct + '%)';
+  $('wantsAmt').textContent = fmt(inc * wantsPct / 100) + ' (' + wantsPct + '%)';
+  $('saveAmt').textContent = fmt(inc * savePct / 100) + ' (' + savePct + '%)';
+
+  save('income', income.value);
+  save('saveSlider', savePct);
+}
+income.addEventListener('input', renderBudget);
+saveSlider.addEventListener('input', renderBudget);
+renderBudget();
+
+// --- Emergency Fund ---
+const expenses = $('expenses'), saved = $('saved');
+expenses.value = load('expenses', '');
+saved.value = load('saved', '');
+
+function renderEF(){
+  const exp = parseFloat(expenses.value) || 0;
+  const sav = parseFloat(saved.value) || 0;
+  const goal = exp * 4; // 4-month buffer as a middle-ground default
+  const pct = goal > 0 ? Math.min(100, (sav / goal) * 100) : 0;
+
+  $('efFill').style.width = pct + '%';
+  $('efPercent').textContent = Math.round(pct) + '%';
+  $('efGoal').textContent = 'Goal: ' + fmt(goal) + ' (4 mo. buffer)';
+
+  save('expenses', expenses.value);
+  save('saved', saved.value);
+}
+expenses.addEventListener('input', renderEF);
+saved.addEventListener('input', renderEF);
+renderEF();
+
+// --- Starter Portfolio ---
+const riskSlider = $('riskSlider');
+riskSlider.value = load('riskSlider', 80);
+
+function renderAlloc(){
+  const stockPct = parseInt(riskSlider.value);
+  const bondPct = 100 - stockPct;
+  $('allocStock').style.width = stockPct + '%';
+  $('allocStock').textContent = stockPct + '%';
+  $('allocBond').style.width = bondPct + '%';
+  $('allocBond').textContent = bondPct + '%';
+  save('riskSlider', stockPct);
+}
+riskSlider.addEventListener('input', renderAlloc);
+renderAlloc();
+
+// --- Portfolio Log ---
+const logDate = $('logDate'), logInvested = $('logInvested'), logVtiShares = $('logVtiShares'),
+      logFsolShares = $('logFsolShares'), logAddBtn = $('logAddBtn'), fetchPriceBtn = $('fetchPriceBtn'),
+      priceStatus = $('priceStatus');
+let logEntries = JSON.parse(load('logEntries', '[]'));
+let livePrices = null; // { vti, fsol }
+
+logDate.value = new Date().toISOString().split('T')[0];
+
+async function fetchYahooPrice(ticker){
+  const target = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}`;
+  const proxied = `https://corsproxy.io/?url=${encodeURIComponent(target)}`;
+  const res = await fetch(proxied);
+  if(!res.ok) throw new Error('Request failed for ' + ticker);
+  const data = await res.json();
+  const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
+  if(typeof price !== 'number') throw new Error('No price in response for ' + ticker);
+  return price;
+}
+
+fetchPriceBtn.addEventListener('click', async () => {
+  priceStatus.textContent = 'Fetching live prices…';
+  priceStatus.className = 'price-status';
+  fetchPriceBtn.disabled = true;
+
+  try{
+    const [vtiPrice, fsolPrice] = await Promise.all([fetchYahooPrice('VTI'), fetchYahooPrice('FSOL')]);
+    livePrices = { vti: vtiPrice, fsol: fsolPrice };
+
+    $('priceVti').textContent = '$' + vtiPrice.toFixed(2) + ' / share';
+    $('priceFsol').textContent = '$' + fsolPrice.toFixed(2) + ' / share';
+    updateWorthPreview();
+    $('pricePreview').style.display = 'block';
+
+    priceStatus.textContent = 'Live prices pulled just now.';
+    priceStatus.className = 'price-status ok';
+  } catch(err){
+    priceStatus.textContent = 'Could not reach Yahoo Finance — enter shares and try again, or check your connection.';
+    priceStatus.className = 'price-status error';
+  } finally {
+    fetchPriceBtn.disabled = false;
+  }
+});
+
+function updateWorthPreview(){
+  if(!livePrices) return;
+  const vtiShares = parseFloat(logVtiShares.value) || 0;
+  const fsolShares = parseFloat(logFsolShares.value) || 0;
+  const worth = (vtiShares * livePrices.vti) + (fsolShares * livePrices.fsol);
+  $('priceWorthPreview').textContent = fmt(worth);
+}
+logVtiShares.addEventListener('input', updateWorthPreview);
+logFsolShares.addEventListener('input', updateWorthPreview);
+
+function renderLog(){
+  const list = $('logList');
+  const summary = $('logSummary');
+
+  if(logEntries.length === 0){
+    list.innerHTML = '<div class="log-empty">No entries yet — log your first snapshot above.</div>';
+    summary.style.display = 'none';
+    return;
+  }
+
+  summary.style.display = 'flex';
+  const sorted = [...logEntries].sort((a,b) => new Date(b.date) - new Date(a.date));
+  const latest = sorted[0];
+  const gain = latest.worth - latest.invested;
+  const gainPct = latest.invested > 0 ? (gain / latest.invested) * 100 : 0;
+  const gainClass = gain >= 0 ? 'gain-pos' : 'gain-neg';
+  const gainSign = gain >= 0 ? '+' : '';
+
+  summary.innerHTML = `
+    <div class="log-summary-item">
+      <div class="val">${fmt(latest.invested)}</div>
+      <div class="lbl">Invested</div>
+    </div>
+    <div class="log-summary-item">
+      <div class="val">${fmt(latest.worth)}</div>
+      <div class="lbl">Worth</div>
+    </div>
+    <div class="log-summary-item">
+      <div class="val ${gainClass}">${gainSign}${fmt(gain)}</div>
+      <div class="lbl">${gainSign}${gainPct.toFixed(1)}%</div>
+    </div>
+  `;
+
+  list.innerHTML = '';
+  sorted.forEach((entry) => {
+    const g = entry.worth - entry.invested;
+    const gPct = entry.invested > 0 ? (g / entry.invested) * 100 : 0;
+    const gCls = g >= 0 ? 'gain-pos' : 'gain-neg';
+    const gSign = g >= 0 ? '+' : '';
+
+    const row = document.createElement('div');
+    row.className = 'log-entry';
+    row.innerHTML = `
+      <span class="log-entry-date">${entry.date}</span>
+      <span class="log-entry-nums">
+        <span class="worth">${fmt(entry.worth)}</span>
+        <span class="gain ${gCls}">${gSign}${gPct.toFixed(1)}%</span>
+        <button class="log-entry-del" data-id="${entry.id}">✕</button>
+      </span>
+    `;
+    list.appendChild(row);
+  });
+
+  list.querySelectorAll('.log-entry-del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      logEntries = logEntries.filter(e => e.id !== btn.dataset.id);
+      save('logEntries', JSON.stringify(logEntries));
+      renderLog();
+    });
+  });
+}
+
+logAddBtn.addEventListener('click', () => {
+  const date = logDate.value || new Date().toISOString().split('T')[0];
+  const invested = parseFloat(logInvested.value);
+  const vtiShares = parseFloat(logVtiShares.value) || 0;
+  const fsolShares = parseFloat(logFsolShares.value) || 0;
+
+  if(isNaN(invested)){
+    logInvested.style.borderColor = '#ff6b6b';
+    return;
+  }
+  logInvested.style.borderColor = '';
+
+  let worth;
+  if(livePrices){
+    worth = (vtiShares * livePrices.vti) + (fsolShares * livePrices.fsol);
+  } else {
+    priceStatus.textContent = 'Pull live prices before adding an entry.';
+    priceStatus.className = 'price-status error';
+    return;
+  }
+
+  logEntries.push({
+    id: Date.now().toString(), date, invested, worth,
+    vtiShares, fsolShares, vtiPrice: livePrices.vti, fsolPrice: livePrices.fsol
+  });
+  save('logEntries', JSON.stringify(logEntries));
+
+  logInvested.value = '';
+  logVtiShares.value = '';
+  logFsolShares.value = '';
+  logDate.value = new Date().toISOString().split('T')[0];
+  $('pricePreview').style.display = 'none';
+  priceStatus.textContent = '';
+  livePrices = null;
+
+  renderLog();
+});
+
+renderLog();
+
+// --- Savings Streak ---
+const streakGrid = $('streakGrid');
+let streak = JSON.parse(load('streak', '[false,false,false,false,false,false]'));
+
+function renderStreak(){
+  streakGrid.innerHTML = '';
+  const months = ['M1','M2','M3','M4','M5','M6'];
+  months.forEach((m, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'streak-cell' + (streak[i] ? ' hit' : '');
+    cell.textContent = m;
+    cell.onclick = () => {
+      streak[i] = !streak[i];
+      save('streak', JSON.stringify(streak));
+      renderStreak();
+    };
+    streakGrid.appendChild(cell);
+  });
+  const hits = streak.filter(Boolean).length;
+  $('streakNote').textContent = hits + ' of 6 months hit this run.';
+}
+renderStreak();
+</script>
+</body>
+</html>
