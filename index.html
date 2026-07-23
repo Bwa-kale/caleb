@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>IGNITION VAULT</title>
+
+<!-- iPhone Add to Home Screen support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ignition Vault">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -25,6 +35,8 @@
     font-family:'Inter', sans-serif;
     min-height:100vh;
     padding:32px 20px 80px;
+    padding-top:max(32px, env(safe-area-inset-top));
+    padding-bottom:max(80px, env(safe-area-inset-bottom));
     background-image:
       radial-gradient(circle at 15% 10%, rgba(139,92,246,0.07), transparent 40%),
       radial-gradient(circle at 85% 90%, rgba(212,175,55,0.06), transparent 40%);
@@ -52,6 +64,54 @@
     color:transparent;
     margin-bottom:12px;
   }
+  .nw-breakdown{ margin-top:6px; }
+  .nw-row{
+    display:flex; justify-content:space-between; padding:8px 0; font-size:13px;
+    color:var(--text-dim); font-family:'JetBrains Mono', monospace;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .nw-row-debt span:last-child{ color:#ff6b6b; }
+  .nw-total{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin:14px 0 16px; padding-top:10px;
+  }
+  .nw-total-label{ font-size:12px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; }
+  .nw-total-val{ font-family:'Orbitron', sans-serif; font-size:26px; font-weight:900; color:var(--green); }
+
+  .select-input{
+    width:100%; background:rgba(255,255,255,0.04); border:1px solid var(--glass-border);
+    border-radius:10px; padding:10px 12px; color:var(--text); font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+  }
+  .select-input:focus{ outline:none; border-color:var(--violet); }
+
+  .checklist{ display:flex; flex-direction:column; gap:2px; }
+  .check-item{
+    display:flex; align-items:center; gap:10px; padding:10px 4px;
+    border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;
+  }
+  .check-item:last-child{ border-bottom:none; }
+  .check-box{
+    width:18px; height:18px; border-radius:5px; border:1.5px solid var(--glass-border);
+    flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:transparent; transition:all 0.15s ease;
+  }
+  .check-item.done .check-box{ background:var(--gold); border-color:var(--gold); color:#000; }
+  .check-text{ font-size:13px; color:var(--text-dim); transition:color 0.15s ease; }
+  .check-item.done .check-text{ color:var(--text-dimmer); text-decoration:line-through; }
+  .checklist-progress{
+    font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--text-dimmer);
+    margin-top:14px; text-align:center;
+  }
+
+  .nudge-display{
+    text-align:center; padding:20px 0 8px;
+  }
+  .nudge-days{ font-family:'Orbitron', sans-serif; font-size:44px; font-weight:900; color:var(--violet); line-height:1; }
+  .nudge-label{ font-size:11px; color:var(--text-dimmer); letter-spacing:1.5px; text-transform:uppercase; margin-top:6px; }
+  .nudge-btn{ background:var(--green); color:#000; margin-top:6px; }
+  .nudge-btn.done{ background:rgba(57,255,156,0.15); color:var(--green); border:1px solid var(--green); }
+
   .owner-name{
     font-family:'Orbitron', sans-serif;
     font-weight:700;
@@ -235,11 +295,11 @@
   .log-entry-del:hover{ color:#ff6b6b; }
   .log-empty{ font-size:12px; color:var(--text-dimmer); text-align:center; padding:12px 0; }
 
-  .streak-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:14px; }
+  .streak-grid{ display:grid; grid-template-columns:repeat(9,1fr); gap:6px; margin-top:14px; max-height:220px; overflow-y:auto; padding-right:2px; }
   .streak-cell{
-    aspect-ratio:1; border-radius:8px; border:1px solid var(--glass-border);
+    aspect-ratio:1; border-radius:6px; border:1px solid var(--glass-border);
     display:flex; align-items:center; justify-content:center;
-    font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-dimmer);
+    font-family:'JetBrains Mono', monospace; font-size:9px; color:var(--text-dimmer);
     cursor:pointer; transition:all 0.2s ease; background:rgba(255,255,255,0.02);
   }
   .streak-cell.hit{ background:var(--green); color:#000; border-color:var(--green); font-weight:700; }
@@ -367,7 +427,61 @@
       <div class="card-title">Savings Streak</div>
       <p style="font-size:12px;color:var(--text-dim);margin-bottom:4px">Tap a month once the transfer's made. Consistency beats amount.</p>
       <div class="streak-grid" id="streakGrid"></div>
-      <div class="streak-note" id="streakNote">0 of 6 months hit this run.</div>
+      <div class="streak-note" id="streakNote">0 of 36 months hit.</div>
+    </div>
+
+    <!-- NET WORTH SNAPSHOT -->
+    <div class="card" style="--card-accent:var(--green)">
+      <div class="card-label">Card 05</div>
+      <div class="card-title">Net Worth Snapshot</div>
+      <div class="field">
+        <label>Any debt owed ($, optional)</label>
+        <input type="number" id="nwDebt" placeholder="e.g. 0" min="0">
+      </div>
+      <div class="nw-breakdown">
+        <div class="nw-row"><span>Emergency fund</span><span id="nwEf">$0</span></div>
+        <div class="nw-row"><span>Portfolio worth</span><span id="nwPortfolio">$0</span></div>
+        <div class="nw-row nw-row-debt"><span>Debt</span><span id="nwDebtDisplay">−$0</span></div>
+      </div>
+      <div class="nw-total">
+        <div class="nw-total-label">Net Worth</div>
+        <div class="nw-total-val" id="nwTotal">$0</div>
+      </div>
+      <button class="log-btn" id="nwSnapshotBtn">+ Save Snapshot</button>
+      <div class="log-list" id="nwHistory"></div>
+    </div>
+
+    <!-- FIRST 90 DAYS -->
+    <div class="card" style="--card-accent:var(--gold)">
+      <div class="card-label">Card 06</div>
+      <div class="card-title">First 90 Days</div>
+      <div class="checklist" id="checklist"></div>
+      <div class="checklist-progress" id="checklistProgress"></div>
+    </div>
+
+    <!-- PAYDAY NUDGE -->
+    <div class="card" style="--card-accent:var(--violet)">
+      <div class="card-label">Card 07</div>
+      <div class="card-title">Payday Nudge</div>
+      <div class="field">
+        <label>Pay frequency</label>
+        <select id="payFreq" class="select-input">
+          <option value="weekly">Weekly</option>
+          <option value="biweekly">Every 2 weeks</option>
+          <option value="semimonthly">Twice a month</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Next payday</label>
+        <input type="date" id="nextPayday">
+      </div>
+      <div class="nudge-display">
+        <div class="nudge-days" id="nudgeDays">—</div>
+        <div class="nudge-label">days until next transfer</div>
+      </div>
+      <p class="asset-note" style="margin-top:14px">Best move: automate the transfer for this date so it happens whether he thinks about it or not. Mark it done below once set up.</p>
+      <button class="log-btn nudge-btn" id="nudgeDoneBtn">Transfer Automated ✓</button>
     </div>
 
   </div>
@@ -429,7 +543,7 @@ function renderEF(){
   save('saved', saved.value);
 }
 expenses.addEventListener('input', renderEF);
-saved.addEventListener('input', renderEF);
+saved.addEventListener('input', () => { renderEF(); renderNetWorth(); });
 renderEF();
 
 // --- Starter Portfolio ---
@@ -560,6 +674,7 @@ function renderLog(){
       logEntries = logEntries.filter(e => e.id !== btn.dataset.id);
       save('logEntries', JSON.stringify(logEntries));
       renderLog();
+      if(window.__nwReady) renderNetWorth();
     });
   });
 }
@@ -600,30 +715,171 @@ logAddBtn.addEventListener('click', () => {
   livePrices = null;
 
   renderLog();
+  if(window.__nwReady) renderNetWorth();
 });
 
 renderLog();
 
+// --- Net Worth Snapshot ---
+const nwDebt = $('nwDebt'), nwSnapshotBtn = $('nwSnapshotBtn');
+nwDebt.value = load('nwDebt', '');
+let nwHistory = JSON.parse(load('nwHistory', '[]'));
+
+function getLatestPortfolioWorth(){
+  if(logEntries.length === 0) return 0;
+  const sorted = [...logEntries].sort((a,b) => new Date(b.date) - new Date(a.date));
+  return sorted[0].worth;
+}
+
+function renderNetWorth(){
+  const ef = parseFloat(saved.value) || 0;
+  const portfolio = getLatestPortfolioWorth();
+  const debt = parseFloat(nwDebt.value) || 0;
+  const total = ef + portfolio - debt;
+
+  $('nwEf').textContent = fmt(ef);
+  $('nwPortfolio').textContent = fmt(portfolio);
+  $('nwDebtDisplay').textContent = '−' + fmt(debt);
+  $('nwTotal').textContent = fmt(total);
+  $('nwTotal').style.color = total >= 0 ? 'var(--green)' : '#ff6b6b';
+
+  save('nwDebt', nwDebt.value);
+  renderNwHistory();
+}
+nwDebt.addEventListener('input', renderNetWorth);
+
+nwSnapshotBtn.addEventListener('click', () => {
+  const ef = parseFloat(saved.value) || 0;
+  const portfolio = getLatestPortfolioWorth();
+  const debt = parseFloat(nwDebt.value) || 0;
+  const total = ef + portfolio - debt;
+  const date = new Date().toISOString().split('T')[0];
+
+  nwHistory.push({ id: Date.now().toString(), date, total });
+  save('nwHistory', JSON.stringify(nwHistory));
+  renderNwHistory();
+});
+
+function renderNwHistory(){
+  const el = $('nwHistory');
+  if(nwHistory.length === 0){
+    el.innerHTML = '<div class="log-empty">No snapshots yet.</div>';
+    return;
+  }
+  const sorted = [...nwHistory].sort((a,b) => new Date(b.date) - new Date(a.date));
+  el.innerHTML = '';
+  sorted.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'log-entry';
+    row.innerHTML = `<span class="log-entry-date">${s.date}</span><span class="log-entry-nums"><span class="worth">${fmt(s.total)}</span><button class="log-entry-del" data-id="${s.id}">✕</button></span>`;
+    el.appendChild(row);
+  });
+  el.querySelectorAll('.log-entry-del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      nwHistory = nwHistory.filter(s => s.id !== btn.dataset.id);
+      save('nwHistory', JSON.stringify(nwHistory));
+      renderNwHistory();
+    });
+  });
+}
+
+window.__nwReady = true;
+renderNetWorth();
+
+// --- First 90 Days Checklist ---
+const checklistItems = [
+  'Open a Roth IRA or brokerage account',
+  'Confirm employer 401(k) match — capture the free money first',
+  'Automate a transfer to the emergency fund every payday',
+  'Set up recurring buys for VTI and FSOL',
+  'Track one full month of spending before adjusting the budget',
+  'Build the emergency fund to a 4-month buffer',
+  'Log the first Portfolio Log entry with live prices',
+  'Review the budget split after 90 days and adjust'
+];
+let checklistState = JSON.parse(load('checklistState', '[]'));
+if(checklistState.length !== checklistItems.length){
+  checklistState = checklistItems.map(() => false);
+}
+
+function renderChecklist(){
+  const el = $('checklist');
+  el.innerHTML = '';
+  checklistItems.forEach((text, i) => {
+    const item = document.createElement('div');
+    item.className = 'check-item' + (checklistState[i] ? ' done' : '');
+    item.innerHTML = `<div class="check-box">✓</div><div class="check-text">${text}</div>`;
+    item.addEventListener('click', () => {
+      checklistState[i] = !checklistState[i];
+      save('checklistState', JSON.stringify(checklistState));
+      renderChecklist();
+    });
+    el.appendChild(item);
+  });
+  const doneCount = checklistState.filter(Boolean).length;
+  $('checklistProgress').textContent = doneCount + ' of ' + checklistItems.length + ' steps complete';
+}
+renderChecklist();
+
+// --- Payday Nudge ---
+const payFreq = $('payFreq'), nextPayday = $('nextPayday'), nudgeDoneBtn = $('nudgeDoneBtn');
+payFreq.value = load('payFreq', 'biweekly');
+nextPayday.value = load('nextPayday', '');
+
+function renderNudge(){
+  if(!nextPayday.value){
+    $('nudgeDays').textContent = '—';
+    return;
+  }
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const target = new Date(nextPayday.value);
+  const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+  $('nudgeDays').textContent = diffDays >= 0 ? diffDays : 'past due';
+  save('payFreq', payFreq.value);
+  save('nextPayday', nextPayday.value);
+}
+payFreq.addEventListener('change', renderNudge);
+nextPayday.addEventListener('input', renderNudge);
+renderNudge();
+
+let nudgeDone = load('nudgeDone', 'false') === 'true';
+function renderNudgeBtn(){
+  nudgeDoneBtn.textContent = nudgeDone ? '✓ Automated' : 'Transfer Automated ✓';
+  nudgeDoneBtn.className = 'log-btn nudge-btn' + (nudgeDone ? ' done' : '');
+}
+nudgeDoneBtn.addEventListener('click', () => {
+  nudgeDone = !nudgeDone;
+  save('nudgeDone', nudgeDone);
+  renderNudgeBtn();
+});
+renderNudgeBtn();
+
 // --- Savings Streak ---
 const streakGrid = $('streakGrid');
-let streak = JSON.parse(load('streak', '[false,false,false,false,false,false]'));
+const STREAK_MONTHS = 36;
+let streak = JSON.parse(load('streak', JSON.stringify(new Array(STREAK_MONTHS).fill(false))));
+if(streak.length !== STREAK_MONTHS){
+  const resized = new Array(STREAK_MONTHS).fill(false);
+  for(let i = 0; i < Math.min(streak.length, STREAK_MONTHS); i++) resized[i] = streak[i];
+  streak = resized;
+}
 
 function renderStreak(){
   streakGrid.innerHTML = '';
-  const months = ['M1','M2','M3','M4','M5','M6'];
-  months.forEach((m, i) => {
+  for(let i = 0; i < STREAK_MONTHS; i++){
     const cell = document.createElement('div');
     cell.className = 'streak-cell' + (streak[i] ? ' hit' : '');
-    cell.textContent = m;
+    cell.textContent = 'M' + (i + 1);
     cell.onclick = () => {
       streak[i] = !streak[i];
       save('streak', JSON.stringify(streak));
       renderStreak();
     };
     streakGrid.appendChild(cell);
-  });
+  }
   const hits = streak.filter(Boolean).length;
-  $('streakNote').textContent = hits + ' of 6 months hit this run.';
+  $('streakNote').textContent = hits + ' of ' + STREAK_MONTHS + ' months hit.';
 }
 renderStreak();
 </script>
